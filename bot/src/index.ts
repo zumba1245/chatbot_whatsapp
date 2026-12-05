@@ -4,15 +4,25 @@ import { initFirebase, isFirebaseEnabled } from "./firebase/admin.js";
 import { initAi, isAiEnabled } from "./ai/gemini.js";
 import { checkOpenWaHealth } from "./ops/openwaHealth.js";
 import { startOpsWatchdog } from "./ops/watchdog.js";
+import {
+  ensureSessionExists,
+  registerWebhook,
+  isOpenWaAuthError,
+  isOpenWaConnectionError,
+} from "./openwa/client.js";
 import { handleWebhook, logWebhookReady } from "./webhook/handler.js";
+import { apiRouter } from "./web/api.js";
+import { apiCors } from "./web/cors.js";
 
 const app = express();
+
+app.use("/api", apiCors, apiRouter);
 
 app.get("/health", async (_req, res) => {
   const openwa = await checkOpenWaHealth();
   res.json({
     ok: openwa.ok,
-    ownerConfigured: Boolean(config.ownerPhone),
+    customerServiceEnabled: isAiEnabled(),
     ai: {
       enabled: isAiEnabled(),
       model: config.ai.model,
@@ -64,6 +74,35 @@ app.post(
   },
 );
 
+async function setupOpenWaWebhook(): Promise<void> {
+  try {
+    const sessionId = await ensureSessionExists();
+    console.log(
+      `OpenWA: sesión '${config.openwa.sessionName}' disponible (${sessionId})`,
+    );
+
+    await registerWebhook(config.openwa.webhookUrl, config.webhookSecret);
+    console.log(
+      `OpenWA: webhook registrado en ${config.openwa.webhookUrl}`,
+    );
+  } catch (error) {
+    if (isOpenWaConnectionError(error)) {
+      console.warn(
+        "OpenWA no disponible: el webhook se registrará cuando el gateway responda.",
+      );
+    } else if (isOpenWaAuthError(error)) {
+      console.warn(
+        "OpenWA rechazó las credenciales: revisa OPENWA_API_KEY y sus permisos.",
+      );
+    } else {
+      console.warn(
+        "No se pudo registrar el webhook de OpenWA:",
+        error instanceof Error ? error.message : error,
+      );
+    }
+  }
+}
+
 async function bootstrap(): Promise<void> {
   if (isFirebaseEnabled()) {
     await initFirebase();
@@ -83,11 +122,14 @@ async function bootstrap(): Promise<void> {
     logWebhookReady();
     startOpsWatchdog();
     console.log(`API Key configurada: ${config.openwa.apiKey ? "sí" : "no"}`);
-    if (!config.ownerPhone) {
+
+    if (config.webhookSecret === "cambia-este-secreto") {
       console.warn(
-        "⚠️ OWNER_PHONE no configurado. Todos los mensajes serán ignorados.",
+        "WEBHOOK_SECRET usa el valor por defecto. Configura uno propio en .env.",
       );
     }
+
+    void setupOpenWaWebhook();
   });
 }
 

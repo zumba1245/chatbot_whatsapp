@@ -1,16 +1,26 @@
+
 const seen = new Map<string, number>();
 const recentText = new Map<string, number>();
+
 const TTL_MS = 10 * 60 * 1000;
 const BURST_MS = 2000;
+
+function cleanExpiredEntries(
+  map: Map<string, number>,
+  ttl: number,
+  now: number,
+): void {
+  for (const [id, timestamp] of map) {
+    if (now - timestamp > ttl) {
+      map.delete(id);
+    }
+  }
+}
 
 export function isDuplicateEvent(key: string): boolean {
   const now = Date.now();
 
-  for (const [id, ts] of seen) {
-    if (now - ts > TTL_MS) {
-      seen.delete(id);
-    }
-  }
+  cleanExpiredEntries(seen, TTL_MS, now);
 
   if (seen.has(key)) {
     return true;
@@ -20,18 +30,14 @@ export function isDuplicateEvent(key: string): boolean {
   return false;
 }
 
-/** Mismo texto en ventana corta (@c.us + @lid del mismo mensaje). */
 export function isDuplicateBurst(from: string, text: string): boolean {
   const key = `${from}:${text.toLowerCase().trim()}`;
   const now = Date.now();
 
-  for (const [id, ts] of recentText) {
-    if (now - ts > BURST_MS) {
-      recentText.delete(id);
-    }
-  }
+  cleanExpiredEntries(recentText, BURST_MS, now);
 
   const last = recentText.get(key);
+
   if (last !== undefined && now - last < BURST_MS) {
     return true;
   }
@@ -60,29 +66,6 @@ export function eventKey(
   }
 
   return `fallback_${from}_${text}_${Date.now()}`;
-}
-
-const crossChannel = new Map<string, number>();
-const CROSS_CHANNEL_MS = 3000;
-
-/** @c.us y @lid del mismo mensaje llegan casi al mismo tiempo. */
-export function isDuplicateCrossChannel(text: string): boolean {
-  const key = text.toLowerCase().trim();
-  const now = Date.now();
-
-  for (const [id, ts] of crossChannel) {
-    if (now - ts > CROSS_CHANNEL_MS) {
-      crossChannel.delete(id);
-    }
-  }
-
-  const last = crossChannel.get(key);
-  if (last !== undefined && now - last < CROSS_CHANNEL_MS) {
-    return true;
-  }
-
-  crossChannel.set(key, now);
-  return false;
 }
 
 function isWeakIdempotencyKey(key: string): boolean {

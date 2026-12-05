@@ -9,3 +9,7 @@ qr-whatsapp.png
 .openwa.pid
 firebase-service-account.json
 *-firebase-adminsdk-*.json
+
+qr-restaurante.png
+
+web/.astro/

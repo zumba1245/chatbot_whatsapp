@@ -1,6 +1,13 @@
-export async function resolveSessionChatId(chatId: string): Promise<string> {
-  if (chatId.endsWith("@c.us")) {
-    return chatId;
+
+import type { ConversationChannel } from "./types.js";
+
+export async function resolveSessionChatId(
+  clientId: string,
+  channel: ConversationChannel = "whatsapp",
+): Promise<string> {
+  if (channel === "whatsapp") {
+    return clientId;
   }
-  return chatId;
+
+  return `web:${clientId}`;
 }

@@ -1,0 +1,119 @@
+---
+import CatalogApp from "../components/CatalogApp";
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout>
+  <section class="relative overflow-hidden">
+    <div class="pointer-events-none absolute -left-24 top-16 h-72 w-72 rounded-full bg-brand-200/40 blur-3xl"></div>
+    <div class="pointer-events-none absolute -right-24 top-0 h-80 w-80 rounded-full bg-sky-200/40 blur-3xl"></div>
+
+    <div class="relative mx-auto grid max-w-7xl gap-12 px-4 pb-12 pt-14 sm:px-6 sm:pt-20 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-8 lg:pb-20">
+      <div class="animate-fade-up">
+        <p class="inline-flex items-center gap-2 rounded-full border border-brand-200 bg-white/80 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-brand-700 shadow-sm">
+          <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+          Catálogo en línea
+        </p>
+
+        <h1 class="mt-6 max-w-3xl text-4xl font-black leading-[1.05] tracking-tight text-slate-950 sm:text-6xl lg:text-7xl">
+          Tecnología que
+          <span class="block bg-gradient-to-r from-brand-700 via-brand-500 to-sky-400 bg-clip-text text-transparent">
+            impulsa tu día.
+          </span>
+        </h1>
+
+        <p class="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
+          Bienvenido a <strong class="font-bold text-slate-900">InnovVentas</strong>.
+          Explora nuestro catálogo actualizado, revisa precios y disponibilidad,
+          y consulta directamente con nuestro equipo cuando encuentres lo que buscas.
+        </p>
+
+        <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+          <a href="#catalogo" class="btn-primary px-6 py-3.5 text-base">
+            Explorar catálogo
+            <svg
+              viewBox="0 0 24 24"
+              class="h-5 w-5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M5 12h14m-6-6 6 6-6 6"></path>
+            </svg>
+          </a>
+          <a href="/admin" class="btn-secondary px-6 py-3.5 text-base">
+            Administrar productos
+          </a>
+        </div>
+
+        <div class="mt-10 grid max-w-xl grid-cols-1 gap-3 text-sm sm:grid-cols-3">
+          <div class="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm backdrop-blur">
+            <p class="font-black text-slate-900">Inventario real</p>
+            <p class="mt-1 text-xs leading-5 text-slate-500">
+              Conectado a Firestore
+            </p>
+          </div>
+          <div class="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm backdrop-blur">
+            <p class="font-black text-slate-900">Precios en S/</p>
+            <p class="mt-1 text-xs leading-5 text-slate-500">
+              Información clara
+            </p>
+          </div>
+          <div class="rounded-2xl border border-white/80 bg-white/70 p-4 shadow-sm backdrop-blur">
+            <p class="font-black text-slate-900">Atención directa</p>
+            <p class="mt-1 text-xs leading-5 text-slate-500">
+              WhatsApp disponible
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative hidden lg:block">
+        <div class="absolute -inset-4 rounded-[2.5rem] bg-gradient-to-br from-brand-500/20 via-sky-300/20 to-cyan-200/30 blur-2xl"></div>
+        <div class="relative overflow-hidden rounded-[2rem] border border-white/80 bg-slate-950 p-8 text-white shadow-2xl shadow-brand-950/20">
+          <div class="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-500/30 blur-3xl"></div>
+          <div class="absolute -bottom-16 -left-16 h-48 w-48 rounded-full bg-sky-400/20 blur-3xl"></div>
+
+          <div class="relative flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-sm font-black ring-1 ring-white/20">
+                IV
+              </span>
+              <div>
+                <p class="font-black">InnovVentas</p>
+                <p class="text-xs text-slate-400">Panel de catálogo</p>
+              </div>
+            </div>
+            <span class="rounded-full bg-emerald-400/10 px-3 py-1 text-xs font-bold text-emerald-300 ring-1 ring-emerald-400/30">
+              En línea
+            </span>
+          </div>
+
+          <div class="relative mt-10 space-y-4">
+            <div class="rounded-2xl border border-white/10 bg-white/[0.06] p-5">
+              <p class="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">
+                Producto destacado
+              </p>
+              <p class="mt-2 text-xl font-black">Catálogo actualizado</p>
+              <p class="mt-1 text-sm leading-6 text-slate-400">
+                Los cambios del panel se reflejan de inmediato en la tienda.
+              </p>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div class="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+                <p class="text-2xl font-black text-brand-300">S/</p>
+                <p class="mt-1 text-xs text-slate-400">Moneda local</p>
+              </div>
+              <div class="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+                <p class="text-2xl font-black text-emerald-300">24/7</p>
+                <p class="mt-1 text-xs text-slate-400">Catálogo visible</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <CatalogApp client:load />
+</BaseLayout>

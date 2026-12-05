@@ -1,12 +1,20 @@
-import { createEmptySession, type UserSession } from "./types.js";
+
+import {
+  createEmptySession,
+  type ConversationChannel,
+  type UserSession,
+} from "./types.js";
 
 const sessions = new Map<string, UserSession>();
 
-export async function getSession(chatId: string): Promise<UserSession> {
+export async function getSession(
+  chatId: string,
+  channel: ConversationChannel = "whatsapp",
+): Promise<UserSession> {
   const existing = sessions.get(chatId);
   if (existing) return existing;
 
-  const session = createEmptySession(chatId);
+  const session = createEmptySession(chatId, channel);
   sessions.set(chatId, session);
   return session;
 }
@@ -21,8 +29,11 @@ export async function saveSession(session: UserSession): Promise<void> {
   sessions.set(session.chatId, session);
 }
 
-export async function resetSession(chatId: string): Promise<UserSession> {
-  const session = createEmptySession(chatId);
+export async function resetSession(
+  chatId: string,
+  channel: ConversationChannel = "whatsapp",
+): Promise<UserSession> {
+  const session = createEmptySession(chatId, channel);
   sessions.set(chatId, session);
   return session;
 }

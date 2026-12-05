@@ -1,122 +1,311 @@
-# Chatbot WhatsApp Personal
+# InnovVentas – Chatbot WhatsApp con Inteligencia Artificial
 
-Asistente personal conectado a WhatsApp vía OpenWA Gateway con inteligencia artificial Google Gemini. Mantiene conversaciones fluidas, recuerda el contexto y responde con la personalidad que le configures.
+Sistema de atención al cliente y gestión de productos que integra un chatbot con inteligencia artificial, un catálogo web público y un panel administrativo.
 
-## Características Principales
+El proyecto utiliza Google Gemini para responder consultas, Firebase Firestore para almacenar información y OpenWA Gateway para conectar el asistente con WhatsApp.
 
-1. **Asistente con IA Conversacional**: Integración con Gemini 2.0 Flash que mantiene conversaciones naturales y contextuales, con personalidad configurable mediante prompt sistémico.
+## Características principales
 
-2. **Conexión WhatsApp**: Utiliza OpenWA Gateway basado en WhatsApp WebJS y Puppeteer como puente entre WhatsApp Web y el bot.
+### 1. Chatbot con inteligencia artificial
+- Integración con Google Gemini.
+- Conversaciones naturales y contextuales.
+- Personalidad configurable mediante instrucciones del sistema.
+- Consulta de productos desde Firebase Firestore.
+- Búsqueda de productos por nombre y categoría.
+- Manejo de preguntas frecuentes.
+- Detección de consultas que requieren atención humana.
 
-3. **Historial de Conversación**: Recuerda hasta 30 mensajes anteriores para mantener el contexto de la charla.
+### 2. Integración con WhatsApp
+- Conexión mediante OpenWA Gateway.
+- Recepción y envío de mensajes.
+- Procesamiento de consultas mediante el chatbot.
+- Verificación de firmas HMAC-SHA256 en webhooks.
+- Sistema de deduplicación para evitar respuestas repetidas.
+- Monitoreo de disponibilidad del gateway mediante watchdog.
 
-4. **Sistema de Deduplicación**: Filtra mensajes duplicados con tres niveles de protección evitando respuestas repetidas.
+La conexión requiere configurar OpenWA y autorizar una sesión de WhatsApp.
 
-5. **Persistencia Dual**: Soporta Firebase Firestore o memoria local para almacenar sesiones de conversación.
+### 3. Catálogo web público
+- Visualización de productos activos.
+- Búsqueda por nombre.
+- Filtros por categoría.
+- Visualización de precios y stock.
+- Imágenes de productos.
+- Diseño adaptable a computadoras y dispositivos móviles.
+- Estados de carga, error y catálogo vacío.
 
-6. **Expiración por Inactividad**: Después de 30 minutos sin actividad, limpia el historial y reinicia la conversación.
+### 4. Panel de administración
+- Inicio de sesión mediante Firebase Authentication.
+- Protección de operaciones administrativas.
+- Registro de productos.
+- Edición de productos.
+- Activación y desactivación de productos.
+- Eliminación con confirmación.
+- Validación de precios, stock e imágenes.
+- Consulta de estadísticas del catálogo.
 
-7. **Watchdog de Salud**: Monitorea OpenWA cada 60 segundos e intenta recuperar la sesión automáticamente si falla.
+### 5. Gestión de información
+- Almacenamiento de productos en Firebase Firestore.
+- Persistencia de sesiones de conversación mediante Firestore o memoria local.
+- Gestión de preguntas frecuentes.
+- Registro de solicitudes de atención al cliente.
+- Control de sesiones y expiración por inactividad.
 
-8. **Seguridad**: Verificación de firma HMAC-SHA256 en webhooks y filtro por número de dueño autorizado.
+## Tecnologías utilizadas
 
-## Cambios Realizados
+| Área | Tecnologías |
+|---|---|
+| Backend | Node.js, Express 5, TypeScript |
+| Frontend | Astro, React, Tailwind CSS |
+| Base de datos | Firebase Firestore |
+| Autenticación | Firebase Authentication |
+| Inteligencia artificial | Google Gemini |
+| Integración WhatsApp | OpenWA, WhatsApp WebJS, Puppeteer |
+| Gateway | NestJS |
+| Validación | Zod |
+| Pruebas | Vitest |
+| Contenedores | Docker Compose |
 
-Este proyecto comenzó como un bot de pedidos para un restaurante de cevichería llamado La Curva del Paraíso. El sistema original incluía un flujo completo de pedidos con carta digital, carrito de compras, métodos de pago (Yape, Plin, transferencia, efectivo), validación de zona de domicilio, horario de atención, perfiles de clientes con direcciones guardadas, notificaciones al administrador, comandos administrativos por WhatsApp, y generación de comprobantes PDF con códigos QR para validación de entrega.
+## Estructura del proyecto
 
-El sistema fue transformado de un bot transaccional de restaurante a un asistente personal con inteligencia artificial. Se eliminaron aproximadamente 40 archivos relacionados con la lógica de restaurante y se reemplazaron por la integración con Google Gemini. La máquina de estados con más de 20 estados fue reemplazada por conversación libre con IA, simplificando drásticamente la arquitectura y haciendo el sistema más flexible y fácil de mantener.
-
-## Tecnologías Utilizadas
-
-- **Node.js 20+**: Entorno de ejecución del servidor
-- **TypeScript**: Lenguaje de desarrollo
-- **Express 5**: Framework web
-- **Google Generative AI**: Modelo Gemini 2.0 Flash para IA conversacional
-- **Firebase Admin SDK**: Persistencia opcional en Firestore
-- **OpenWA Gateway**: Conexión con WhatsApp (NestJS, WhatsApp WebJS, Puppeteer)
-- **Docker Compose**: Orquestación de OpenWA
-
-## Estructura del Proyecto
-
-```
+```text
 chatbot-whatsapp/
+│
 ├── bot/
+│   ├── src/
+│   │   ├── ai/                 # Integración con Gemini
+│   │   ├── products/           # Gestión y consulta de productos
+│   │   ├── faq/                # Preguntas frecuentes
+│   │   ├── support/            # Atención al cliente
+│   │   ├── webhook/            # Procesamiento de mensajes
+│   │   ├── openwa/             # Cliente OpenWA
+│   │   ├── session/            # Gestión de conversaciones
+│   │   ├── firebase/           # Conexión con Firebase
+│   │   ├── web/                # API y autenticación administrativa
+│   │   └── ops/                # Monitoreo y operaciones
+│   └── test/                   # Pruebas automatizadas
+│
+├── web/
 │   └── src/
-│       ├── index.ts             # Servidor Express (health + webhook)
-│       ├── config.ts            # Configuración desde .env
-│       ├── ai/
-│       │   ├── gemini.ts        # Integración con Gemini AI
-│       │   └── types.ts         # Interfaces AiMessage, AiConfig
-│       ├── webhook/
-│       │   ├── handler.ts       # Procesamiento de mensajes
-│       │   ├── verify.ts        # Firma HMAC-SHA256
-│       │   └── dedupe.ts        # Deduplicación triple
-│       ├── openwa/
-│       │   └── client.ts        # Cliente API OpenWA
-│       ├── session/
-│       │   ├── index.ts         # Factory Firestore/memoria
-│       │   ├── types.ts         # UserSession
-│       │   ├── firestore.ts     # Persistencia Firestore
-│       │   ├── memory.ts        # Persistencia memoria
-│       │   ├── expiry.ts        # Expiración por inactividad
-│       │   └── resolveChatId.ts # Resolución de IDs
-│       ├── firebase/
-│       │   ├── admin.ts         # Firebase Admin SDK
-│       │   └── paths.ts         # Rutas Firestore
-│       └── ops/
-│           ├── watchdog.ts      # Monitoreo de salud
-│           └── openwaHealth.ts  # Health check OpenWA
-├── openwa-gateway/              # Gateway OpenWA (Docker)
-├── .env                         # Variables de entorno
+│       ├── components/
+│       │   └── admin/          # Panel de administración
+│       ├── lib/                # Firebase y servicios API
+│       └── pages/              # Páginas del catálogo
+│
+├── openwa-gateway/             # Gateway de WhatsApp
+│
+├── .env.example                # Ejemplo de configuración general
 └── README.md
 ```
 
-## Requisitos
+## Requisitos previos
 
-- Node.js 20+
-- Google Chrome (Puppeteer / OpenWA)
-- API Key de Gemini (aistudio.google.com/apikey)
-- Docker Desktop (para OpenWA Gateway)
+Antes de instalar el proyecto necesitas:
 
-## Instalación
+- Node.js 20 o superior.
+- npm.
+- Git.
+- Una cuenta de Firebase.
+- Un proyecto de Firebase con Firestore y Authentication.
+- Una API Key de Google Gemini.
+- Docker Desktop, si deseas ejecutar OpenWA mediante Docker.
+- Google Chrome o el entorno de navegador requerido por OpenWA.
+
+## Instalación para nuevos usuarios
+
+### Paso 1. Clonar el repositorio
+
+Abre una terminal y ejecuta:
 
 ```bash
-git clone <repo>
-cd chatbot-whatsapp
-cp .env.example .env
-cd bot && npm install && cd ..
+git clone URL_DEL_REPOSITORIO
 ```
 
-Edita `.env`:
-1. `OWNER_PHONE` — tu número de WhatsApp (solo tú recibirás respuesta)
-2. `GEMINI_API_KEY` — tu API key de Gemini
-3. `AI_PERSONALITY` — describe cómo quieres que responda tu asistente
+Entra a la carpeta:
 
-### OpenWA (WhatsApp)
+```bash
+cd chatbot-whatsapp
+```
 
-Sigue las instrucciones de OpenWA para levantar el gateway y escanear el QR.
+Reemplaza `URL_DEL_REPOSITORIO` por la dirección HTTPS o SSH del repositorio de GitHub.
 
-### Iniciar
+### Paso 2. Instalar las dependencias
+
+Instala las dependencias del backend:
+
+```bash
+cd bot
+npm install
+```
+
+Instala las dependencias del frontend:
+
+```bash
+cd ../web
+npm install
+```
+
+Instala las dependencias del gateway:
+
+```bash
+cd ../openwa-gateway
+npm install
+```
+
+Regresa a la carpeta principal:
+
+```bash
+cd ..
+```
+
+### Paso 3. Configurar las variables de entorno
+
+Crea los archivos de configuración locales a partir de los archivos de ejemplo disponibles.
+
+En PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+Copy-Item .\web\.env.example .\web\.env
+```
+
+Si el repositorio no incluye alguno de esos archivos de ejemplo, revisa la documentación del módulo correspondiente antes de crear su configuración.
+
+Completa las variables con tus propias credenciales.
+
+**Configuración general:**
+
+| Variable | Descripción |
+|---|---|
+| `OWNER_PHONE` | Número autorizado para el asistente |
+| `GEMINI_API_KEY` | API Key de Google Gemini |
+| `GEMINI_MODEL` | Modelo de Gemini |
+| `AI_PERSONALITY` | Personalidad del asistente |
+| `AI_NAME` | Nombre del asistente |
+| `AI_MAX_HISTORY` | Cantidad de mensajes de contexto |
+| `OPENWA_URL` | Dirección del gateway |
+| `OPENWA_API_KEY` | Clave de acceso de OpenWA |
+| `OPENWA_SESSION_NAME` | Nombre de la sesión |
+| `WEBHOOK_SECRET` | Secreto para verificar webhooks |
+| `FIREBASE_SERVICE_ACCOUNT` | Ruta de credenciales de Firebase Admin |
+| `FIREBASE_PROJECT_ID` | Identificador del proyecto Firebase |
+| `ADMIN_EMAILS` | Correos autorizados para administrar |
+| `ADMIN_UIDS` | UID de administradores autorizados |
+| `SESSION_INACTIVITY_MINUTES` | Tiempo de inactividad de la sesión |
+| `OPS_WATCHDOG_ENABLED` | Activación del monitoreo |
+
+**Configuración del frontend (`web/.env`):**
+
+| Variable | Descripción |
+|---|---|
+| `PUBLIC_API_URL` | Dirección del backend |
+| `PUBLIC_FIREBASE_API_KEY` | API Key de Firebase Web |
+| `PUBLIC_FIREBASE_AUTH_DOMAIN` | Dominio de autenticación |
+| `PUBLIC_FIREBASE_PROJECT_ID` | ID del proyecto Firebase |
+| `PUBLIC_FIREBASE_STORAGE_BUCKET` | Almacenamiento de Firebase |
+| `PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Identificador de mensajería |
+| `PUBLIC_FIREBASE_APP_ID` | Identificador de la aplicación web |
+
+Cada persona debe utilizar sus propias credenciales y configurar los permisos correspondientes en Firebase.
+
+### Paso 4. Configurar Firebase
+
+1. Crear un proyecto en Firebase.
+2. Habilitar Cloud Firestore.
+3. Habilitar Firebase Authentication.
+4. Activar el método de autenticación por correo electrónico y contraseña.
+5. Registrar una aplicación web y configurar sus variables.
+6. Generar las credenciales de Firebase Admin para el backend.
+7. Configurar el correo o UID del administrador en las variables de entorno.
+
+No se deben reutilizar las credenciales privadas del propietario del repositorio.
+
+### Paso 5. Ejecutar el backend
+
+Desde la carpeta principal:
 
 ```bash
 cd bot
 npm run dev
 ```
 
-## Variables de Entorno
+El backend utiliza el puerto `3000` en la configuración de desarrollo actual.
 
-| Variable | Descripción |
-|----------|-------------|
-| `OWNER_PHONE` | Tu número (solo tú recibes respuesta) |
-| `GEMINI_API_KEY` | API key de Google Gemini |
-| `GEMINI_MODEL` | Modelo (default: gemini-2.0-flash) |
-| `AI_PERSONALITY` | Personalidad y estilo del asistente |
-| `AI_NAME` | Nombre del asistente |
-| `AI_MAX_HISTORY` | Mensajes de contexto que recuerda |
-| `OPENWA_URL` | URL del gateway OpenWA |
-| `OPENWA_API_KEY` | API key de OpenWA |
-| `OPENWA_SESSION_NAME` | Nombre de la sesión WhatsApp |
-| `WEBHOOK_SECRET` | Secreto para firma de webhooks |
-| `FIREBASE_SERVICE_ACCOUNT` | Ruta al JSON de service account |
-| `SESSION_INACTIVITY_MINUTES` | Minutos antes de expirar sesión |
-| `OPS_WATCHDOG_ENABLED` | Activar watchdog de salud |
+### Paso 6. Ejecutar el frontend
+
+Abre otra terminal:
+
+```bash
+cd web
+npm run dev
+```
+
+El frontend utiliza el puerto `4321` en la configuración de desarrollo actual.
+
+Accede desde el navegador:
+
+- Catálogo público: http://localhost:4321/
+- Panel administrativo: http://localhost:4321/admin
+
+### Paso 7. Ejecutar OpenWA
+
+Si deseas utilizar WhatsApp, configura y levanta el servicio OpenWA mediante las instrucciones y archivos Docker del directorio `openwa-gateway`.
+
+Después, configura la dirección y credenciales del gateway en el entorno del backend y autoriza tu propia sesión de WhatsApp.
+
+Esta parte es independiente del funcionamiento del catálogo web.
+
+## Pruebas y compilación
+
+Para ejecutar las pruebas del backend:
+
+```bash
+cd bot
+npm test
+```
+
+Para compilar el backend:
+
+```bash
+npm run build
+```
+
+Para compilar el frontend:
+
+```bash
+cd ../web
+npm run build
+```
+
+Para ejecutar las pruebas del gateway, utiliza los scripts definidos en su `package.json`.
+
+## Seguridad
+
+- No publicar archivos `.env`.
+- No subir claves privadas ni archivos JSON de cuentas de servicio.
+- No compartir tokens de Firebase.
+- Mantener protegidas las rutas administrativas.
+- Utilizar un secreto propio para los webhooks.
+- Configurar los dominios permitidos para el acceso a la API.
+- No utilizar credenciales de producción en pruebas públicas.
+
+Los archivos sensibles deben permanecer fuera del repositorio mediante `.gitignore`.
+
+## Estado del proyecto
+
+El proyecto cuenta con:
+
+- Chatbot integrado con Gemini.
+- Backend con Express y TypeScript.
+- Catálogo público conectado a Firebase.
+- Panel administrativo con autenticación.
+- Gestión de productos mediante operaciones CRUD.
+- Módulos de preguntas frecuentes y atención al cliente.
+- Integración con OpenWA para WhatsApp.
+
+La disponibilidad de WhatsApp depende de que el gateway y la sesión estén correctamente configurados.
+
+## Autor
+
+Proyecto desarrollado como parte de la formación en Ingeniería de Software con Inteligencia Artificial.
+

@@ -1,0 +1,11 @@
+---
+import AdminApp from "../../components/admin/AdminApp";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Administración | InnovVentas"
+  description="Panel administrativo para gestionar el catálogo de productos de InnovVentas."
+>
+  <AdminApp client:only="react" />
+</BaseLayout>

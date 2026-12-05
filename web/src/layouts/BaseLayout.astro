@@ -1,0 +1,82 @@
+---
+import "../styles/global.css";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "InnovVentas | Tecnología para todos",
+  description = "Catálogo de productos de InnovVentas. Consulta disponibilidad, precios y contáctanos por WhatsApp.",
+} = Astro.props;
+
+const pathname = Astro.url.pathname;
+const isAdmin = pathname.startsWith("/admin");
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#2563eb" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen">
+    <header class="sticky top-0 z-40 border-b border-white/70 bg-white/85 backdrop-blur-xl">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
+        <a href="/" class="group flex items-center gap-3" aria-label="InnovVentas, ir al inicio">
+          <span class="grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br from-brand-500 to-sky-400 text-sm font-black text-white shadow-lg shadow-brand-600/20 transition group-hover:scale-105">
+            IV
+          </span>
+          <span>
+            <span class="block text-base font-black tracking-tight text-slate-950">InnovVentas</span>
+            <span class="hidden text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500 sm:block">Tecnología y servicio</span>
+          </span>
+        </a>
+
+        <nav class="flex items-center gap-1.5 sm:gap-2" aria-label="Navegación principal">
+          <a
+            href="/"
+            class:list={[
+              "rounded-lg px-3 py-2 text-sm font-semibold transition",
+              isAdmin
+                ? "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                : "bg-brand-50 text-brand-700",
+            ]}
+          >
+            Catálogo
+          </a>
+          <a
+            href="/admin"
+            class:list={[
+              "rounded-lg px-3 py-2 text-sm font-semibold transition",
+              isAdmin
+                ? "bg-brand-50 text-brand-700"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-950",
+            ]}
+          >
+            Administración
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <footer class="mt-16 border-t border-slate-200 bg-white/70">
+      <div class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+        <p>
+          <span class="font-bold text-slate-800">InnovVentas</span>
+          · Catálogo conectado al inventario de Firestore
+        </p>
+        <p>Precios en soles peruanos (S/).</p>
+      </div>
+    </footer>
+  </body>
+</html>
